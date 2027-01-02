@@ -168,6 +168,35 @@ fn keeping_a_value_does_not_go_back_behind_one_learned_since_the_read() {
 }
 
 #[test]
+fn an_agreed_change_does_not_replace_a_newer_value_learned_since() {
+    let mut p = P::new(9, genesis());
+    let ballot = ballot_of(&begin(&mut p));
+    p.receive(1, promise(&ballot, None));
+    assert_eq!(
+        p.receive(2, promise(&ballot, None)),
+        Step::Read(genesis().value)
+    );
+    p.decide(Change::Set("x"));
+
+    // Another proposer builds on this change, and this node learns the
+    // result before the acceptors' answers arrive.
+    let learned = Chosen {
+        value: with("newer", 2),
+        ballot: Some(b(4, 2)),
+    };
+    p.learn(learned.clone());
+
+    // The change was agreed, so the round still reports it.
+    assert_eq!(p.receive(1, accepted(&ballot)), Step::Wait);
+    let done = Step::Done(Chosen {
+        value: with("x", 1),
+        ballot: Some(ballot.clone()),
+    });
+    assert_eq!(p.receive(2, accepted(&ballot)), done);
+    assert_eq!(p.known(), &learned);
+}
+
+#[test]
 fn a_newer_version_in_an_older_configuration_is_not_learned() {
     let mut start = genesis();
     start.value.config.number = 2;
