@@ -15,7 +15,7 @@ concurrency:
 env:
   CARGO_TERM_COLOR: always
   RUSTUP_TOOLCHAIN: stable
-  SEMVER_CHECKS_VERSION: 0.50.0
+  SEMVER_CHECKS_VERSION: 0.52.0
 
 jobs:
   # No cache in this workflow: what it builds is published, so it must not
