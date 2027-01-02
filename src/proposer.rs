@@ -237,16 +237,20 @@ impl<N: Clone + Ord, V: Clone> Proposer<N, V> {
                 else {
                     unreachable!()
                 };
-                self.known = Chosen {
+                let chosen = Chosen {
                     value,
                     ballot: Some(ballot),
                 };
-                if write_back && self.known.value.next.is_some() {
+                // A newer value may have been learned during this round.
+                if chosen.value.version >= self.known.value.version {
+                    self.known = chosen.clone();
+                }
+                if write_back && chosen.value.next.is_some() {
                     self.begin()
                 } else if write_back {
                     Step::Retry { wait: false }
                 } else {
-                    Step::Done(self.known.clone())
+                    Step::Done(chosen)
                 }
             }
             Reply::Rejected {

@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Fixed
+
+- `Proposer::known` no longer goes back to an older value when a round ends
+  after a newer value was learned.
+
 ## [0.2.1] - 2026-10-14
 
 ### Added
